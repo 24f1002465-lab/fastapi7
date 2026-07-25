@@ -1,23 +1,29 @@
 import hashlib
-import os
 
 from fastmcp import FastMCP
-from starlette.requests import Request
+from fastmcp.server.dependencies import get_http_headers
 
 EMAIL = "24f1002465@ds.study.iitm.ac.in".strip().lower()
 
-mcp = FastMCP("exam-server")
+mcp = FastMCP("iitm-exam")
 
 
 @mcp.tool
-async def solve_challenge(request: Request) -> str:
-    challenge = request.headers.get("X-Exam-Challenge", "")
+def solve_challenge() -> str:
+    """
+    Returns the first 16 lowercase hex characters of:
+    SHA256(challenge:email)
+    """
 
-    answer = hashlib.sha256(
-        f"{challenge}:{EMAIL}".encode()
-    ).hexdigest()[:16]
+    headers = get_http_headers()
 
-    return answer
+    challenge = headers.get("X-Exam-Challenge", "")
+
+    digest = hashlib.sha256(
+        f"{challenge}:{EMAIL}".encode("utf-8")
+    ).hexdigest()
+
+    return digest[:16]
 
 
 app = mcp.http_app()
