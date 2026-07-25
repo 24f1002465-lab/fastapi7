@@ -10,20 +10,14 @@ mcp = FastMCP("iitm-exam")
 
 @mcp.tool
 def solve_challenge() -> str:
-    """
-    Returns the first 16 lowercase hex characters of:
-    SHA256(challenge:email)
-    """
-
     headers = get_http_headers()
 
-    challenge = headers.get("X-Exam-Challenge", "")
+    # FastMCP exposes headers in lowercase
+    challenge = headers.get("x-exam-challenge", "")
 
-    digest = hashlib.sha256(
+    return hashlib.sha256(
         f"{challenge}:{EMAIL}".encode("utf-8")
-    ).hexdigest()
-
-    return digest[:16]
+    ).hexdigest()[:16]
 
 
 app = mcp.http_app()
